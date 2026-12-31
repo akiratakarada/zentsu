@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全ツマシーン（SアイムジャグラーEX 6号機・完成版）</title>
+<style>
+  :root {
+    --bg: #0e1015;
+    --panel: #171a22;
+    --panel-2: #12151c;
+    --border: #2a2f3d;
+    --text: #e8ebf2;
+    --muted: #8f97ab;
+    --big: #ff4757;
+    --reg: #3b82f6;
+    --grape: #f59e0b;
+    --cherry: #fb7185;
+    --replay: #22c55e;
+    --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
+    padding: 14px;
+    line-height: 1.45;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    gap: 10px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 1.3rem; letter-spacing: 0.04em; }
+  .badge {
+    font-size: 0.72rem; padding: 2px 7px; border-radius: 999px;
+    background: #232836; color: var(--accent); border: 1px solid #323a4f; margin-left: 6px;
+  }
+  .note { font-size: 0.78rem; color: var(--muted); }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 12px;
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--muted); }
+  .ctrl-group strong { color: var(--text); font-variant-numeric: tabular-nums; min-width: 56px; }
+  select, button {
+    background: #222735; color: var(--text); border: 1px solid #343c52;
+    border-radius: 7px; padding: 7px 12px; font-size: 0.86rem; cursor: pointer;
+  }
+  button.primary { background: var(--big); border-color: var(--big); font-weight: 700; }
+  button.toggle.active { background: #16382b; border-color: #22c55e; color: #86efac; }
+  input[type="range"] { width: 110px; accent-color: var(--accent); cursor: pointer; }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px;
+  }
+  @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .kpi-label { font-size: 0.72rem; color: var(--muted); }
+  .kpi-val { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .kpi-sub { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+  .grid-main {
+    display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 12px; margin-bottom: 12px;
+  }
+  @media (max-width: 860px) { .grid-main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    min-width: 0;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .card-head h2 { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+
+  canvas { width: 100%; display: block; background: var(--panel-2); border-radius: 8px; }
+  .roulette-box {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .rng-bar {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem;
+  }
+  .outcome-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px;
+    background: #232837; border: 1px solid #384158; font-weight: 700;
+  }
+  .outcome-pill.hit-big { border-color: var(--big); color: #fecdd3; background: #3b131c; }
+  .outcome-pill.hit-reg { border-color: var(--reg); color: #bfdbfe; background: #142647; }
+
+  .grid-bottom {
+    display: grid; grid-template-columns: 1fr 1.15fr; gap: 12px;
+  }
+  @media (max-width: 860px) { .grid-bottom { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid #242936; text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+  .history-scroll {
+    max-height: 250px; overflow-y: auto; border: 1px solid #242936; border-radius: 8px;
+    background: var(--panel-2);
+  }
+  .tag-big { color: #fb7185; font-weight: 700; }
+  .tag-reg { color: #60a5fa; font-weight: 700; }
+  .tag-pub {
+    font-size: 0.65rem; color: #4ade80; border: 1px solid #166534;
+    background: #052e16; border-radius: 4px; padding: 0 4px; margin-left: 4px;
+  }
+  .tag-est {
+    font-size: 0.65rem; color: #fbbf24; border: 1px solid #854d0e;
+    background: #2a1d04; border-radius: 4px; padding: 0 4px; margin-left: 4px;
+  }
+  .sleep-flash { box-shadow: 0 0 0 2px rgba(255, 71, 87, 0.75) inset; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>全ツマシーン <span class="badge">SアイムジャグラーEX 6号機</span></h1>
+    </div>
+    <div class="note">BIG +252枚 / REG +96枚（公表値）｜ぶどう・チェリー・リプレイは仮置き｜乱数 0〜65535 完全同期</div>
+  </header>
+
+  <div class="controls">
+    <div class="ctrl-group">
+      <label for="settingSelect">設定</label>
+      <select id="settingSelect">
+        <option value="1">設定1 (1/168.5)</option>
+        <option value="2">設定2 (1/161.0)</option>
+        <option value="3">設定3 (1/148.6)</option>
+        <option value="4">設定4 (1/142.2)</option>
+        <option value="5">設定5 (1/128.5)</option>
+        <option value="6" selected>設定6 (1/127.5)</option>
+      </select>
+    </div>
+
+    <div class="ctrl-group">
+      <label for="speedSlider">速度</label>
+      <input id="speedSlider" type="range" min="1" max="100" value="85">
+      <strong id="speedLabel">爆速</strong>
+    </div>
+
+    <div class="ctrl-group">
+      <label for="sleepSlider">ボナスリープ</label>
+      <input id="sleepSlider" type="range" min="0" max="500" step="10" value="120">
+      <strong id="sleepLabel">120ms</strong>
+    </div>
+
+    <button id="startBtn" class="primary">8000G 開始</button>
+    <button id="stepBtn">+1G</button>
+    <button id="autoScrollBtn" class="toggle active">自動スクロール: ON</button>
+    <button id="resetBtn">リセット</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">総回転数</div>
+      <div class="kpi-val" id="kpiGames">0 G</div>
+      <div class="kpi-sub" id="kpiHamari">現在ハマり: 0 G</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">差枚数</div>
+      <div class="kpi-val" id="kpiDiff">0 枚</div>
+      <div class="kpi-sub" id="kpiRate">機械割: 0.0%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">BIG / REG (合算)</div>
+      <div class="kpi-val" id="kpiBR">0 / 0</div>
+      <div class="kpi-sub" id="kpiProb">1/----</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">引き偏差値 / 最大ハマり</div>
+      <div class="kpi-val" id="kpiZ">50.0</div>
+      <div class="kpi-sub" id="kpiMaxHamari">最大ハマり: 0 G</div>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <div class="card">
+      <div class="card-head">
+        <h2>スランプグラフ</h2>
+        <span class="note" id="graphRangeLabel">±1000枚</span>
+      </div>
+      <canvas id="graphCanvas" width="640" height="230"></canvas>
+    </div>
+
+    <div class="card" id="rouletteCard">
+      <div class="card-head">
+        <h2>半円乱数ルーレット（0〜65535）</h2>
+        <span class="note">外周目盛り: 🔴BIG / 🔵REG</span>
+      </div>
+      <div class="roulette-box">
+        <canvas id="rouletteCanvas" width="380" height="196"></canvas>
+        <div class="rng-bar">
+          <span id="rngCode">RNG: #00000</span>
+          <span class="outcome-pill" id="rngOutcome">💨 待機中</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-bottom">
+    <div class="card">
+      <div class="card-head">
+        <h2>確率一覧（理論 vs 実戦）</h2>
+        <span class="note">公表/仮置き明記</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>役</th><th>理論値</th><th>実戦値</th><th>回数</th></tr>
+        </thead>
+        <tbody id="probBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>ボーナス履歴（降順・全件）</h2>
+        <span class="note" id="histCount">0件</span>
+      </div>
+      <div class="history-scroll" id="historyScroll">
+        <table>
+          <thead>
+            <tr><th>総G</th><th>間G</th><th>種別</th><th>RNG</th></tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MAX_RNG = 65536;
+const TARGET_GAMES = 8000;
+const CHERRY_DENOM = 33.0; // 仮置き
+const REPLAY_DENOM = 7.3;  // 仮置き
+
+const SETTINGS = {
+  1: { big: 273.1, reg: 439.8, grape: 6.02 },
+  2: { big: 269.7, reg: 399.6, grape: 6.02 },
+  3: { big: 269.7, reg: 331.0, grape: 6.02 },
+  4: { big: 259.0, reg: 315.1, grape: 6.02 },
+  5: { big: 259.0, reg: 255.0, grape: 6.02 },
+  6: { big: 255.0, reg: 255.0, grape: 5.78 }
+};
+
+let state = null;
+let running = false;
+let autoScroll = true;
+let loopTimer = null;
+let sleepUntil = 0;
+
+function buildThresholds(setting) {
+  const s = SETTINGS[setting];
+  const bigW = Math.round(MAX_RNG / s.big);
+  const regW = Math.round(MAX_RNG / s.reg);
+  const grapeW = Math.round(MAX_RNG / s.grape);
+  const cherryW = Math.round(MAX_RNG / CHERRY_DENOM);
+  const replayW = Math.round(MAX_RNG / REPLAY_DENOM);
+  return {
+    bigEnd: bigW,
+    regEnd: bigW + regW,
+    grapeEnd: bigW + regW + grapeW,
+    cherryEnd: bigW + regW + grapeW + cherryW,
+    replayEnd: bigW + regW + grapeW + cherryW + replayW
+  };
+}
+
+function classifyRng(rng, t) {
+  if (rng < t.bigEnd) return { code: "BIG", emoji: "🔴", label: "BIG (+252)", payout: 252, isBonus: true };
+  if (rng < t.regEnd) return { code: "REG", emoji: "🔵", label: "REG (+96)", payout: 96, isBonus: true };
+  if (rng < t.grapeEnd) return { code: "GRAPE", emoji: "🍇", label: "ぶどう (+8)", payout: 8, isBonus: false };
+  if (rng < t.cherryEnd) return { code: "CHERRY", emoji: "🍒", label: "チェリー (+2)", payout: 2, isBonus: false };
+  if (rng < t.replayEnd) return { code: "REPLAY", emoji: "🔁", label: "リプレイ", payout: 3, isBonus: false };
+  return { code: "MISS", emoji: "💨", label: "ハズレ", payout: 0, isBonus: false };
+}
+
+function stopLoop() {
+  running = false;
+  clearTimeout(loopTimer);
+  loopTimer = null;
+  sleepUntil = 0;
+  document.getElementById("startBtn").textContent =
+    state && state.games >= TARGET_GAMES ? "もう一度 8000G" : "8000G 開始";
+}
+
+function resetSim() {
+  stopLoop();
+  const setting = Number(document.getElementById("settingSelect").value);
+  state = {
+    setting,
+    thresholds: buildThresholds(setting),
+    games: 0,
+    diff: 0,
+    inCoins: 0,
+    outCoins: 0,
+    big: 0,
+    reg: 0,
+    grape: 0,
+    cherry: 0,
+    replay: 0,
+    hamari: 0,
+    maxHamari: 0,
+    lastRng: 0,
+    lastOutcome: { code: "IDLE", emoji: "💨", label: "待機中", payout: 0, isBonus: false },
+    graph: [0],
+    bonusHistory: [] // 降順（最新が先頭）
+  };
+  renderAll(true);
+}
+
+function spinOne() {
+  if (state.games >= TARGET_GAMES) return { hitBonus: false, done: true };
+  const rng = Math.floor(Math.random() * MAX_RNG); // 厳密な 0..65535 乱数
+  const outcome = classifyRng(rng, state.thresholds);
+
+  state.games += 1;
+  state.inCoins += 3;
+  state.diff -= 3;
+  state.hamari += 1;
+  state.lastRng = rng;
+  state.lastOutcome = outcome;
+
+  if (outcome.code === "BIG") {
+    state.big += 1;
+    state.diff += outcome.payout;
+    state.outCoins += outcome.payout;
+    if (state.hamari > state.maxHamari) state.maxHamari = state.hamari;
+    state.bonusHistory.unshift({
+      total: state.games,
+      gap: state.hamari,
+      type: "BIG",
+      emoji: "🔴",
+      rng
+    });
+    state.hamari = 0;
+  } else if (outcome.code === "REG") {
+    state.reg += 1;
+    state.diff += outcome.payout;
+    state.outCoins += outcome.payout;
+    if (state.hamari > state.maxHamari) state.maxHamari = state.hamari;
+    state.bonusHistory.unshift({
+      total: state.games,
+      gap: state.hamari,
+      type: "REG",
+      emoji: "🔵",
+      rng
+    });
+    state.hamari = 0;
+  } else if (outcome.code === "GRAPE") {
+    state.grape += 1;
+    state.diff += outcome.payout;
+    state.outCoins += outcome.payout;
+  } else if (outcome.code === "CHERRY") {
+    state.cherry += 1;
+    state.diff += outcome.payout;
+    state.outCoins += outcome.payout;
+  } else if (outcome.code === "REPLAY") {
+    state.replay += 1;
+    state.diff += outcome.payout;
+    state.outCoins += outcome.payout;
+  }
+
+  if (state.hamari > state.maxHamari) state.maxHamari = state.hamari;
+  if (state.games % 10 === 0 || state.games === TARGET_GAMES || outcome.isBonus) {
+    state.graph.push(state.diff);
+  }
+
+  return { hitBonus: outcome.isBonus, done: state.games >= TARGET_GAMES };
+}
+
+function getSpeedConfig() {
+  const v = Number(document.getElementById("speedSlider").value);
+  if (v <= 10) return { label: "1G/拍", batch: 1, delay: 180 };
+  if (v <= 35) return { label: "低速", batch: 4, delay: 60 };
+  if (v <= 70) return { label: "中速", batch: 25, delay: 30 };
+  return { label: "爆速", batch: 140, delay: 16 };
+}
+
+function scheduleNext() {
+  if (!running) return;
+  const cfg = getSpeedConfig();
+  loopTimer = setTimeout(() => {
+    if (!running) return;
+    const now = performance.now();
+    if (now < sleepUntil) {
+      scheduleNext();
+      return;
+    }
+
+    const sleepMs = Number(document.getElementById("sleepSlider").value);
+    let stoppedForSleep = false;
+    let finished = false;
+
+    for (let i = 0; i < cfg.batch; i++) {
+      const res = spinOne();
+      if (res.hitBonus && sleepMs > 0) {
+        sleepUntil = performance.now() + sleepMs;
+        stoppedForSleep = true;
+        break;
+      }
+      if (res.done) {
+        finished = true;
+        break;
+      }
+    }
+
+    renderAll(stoppedForSleep);
+
+    if (finished) {
+      stopLoop();
+      return;
+    }
+    scheduleNext();
+  }, cfg.delay);
+}
+
+function drawGraph() {
+  const canvas = document.getElementById("graphCanvas");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const pts = state.graph;
+  const maxAbs = Math.max(1000, ...pts.map(Math.abs));
+  const zeroY = h / 2;
+  document.getElementById("graphRangeLabel").textContent = `±${maxAbs}枚`;
+
+  ctx.strokeStyle = "#2d3548";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, zeroY);
+  ctx.lineTo(w, zeroY);
+  ctx.stroke();
+
+  ctx.strokeStyle = state.diff >= 0 ? "#22c55e" : "#ff4757";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  pts.forEach((v, i) => {
+    const x = (i / Math.max(1, pts.length - 1)) * (w - 24) + 12;
+    const y = zeroY - (v / maxAbs) * (h / 2 - 14);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+function drawHalfRoulette() {
+  const canvas = document.getElementById("rouletteCanvas");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2;
+  const cy = h - 14;
+  const outerR = Math.min(w * 0.44, h - 24);
+  const innerR = outerR * 0.52;
+  const t = state.thresholds;
+
+  const toAngle = (rng) => Math.PI + (rng / MAX_RNG) * Math.PI;
+
+  const sectors = [
+    { start: 0, end: t.bigEnd, color: "#ff4757" },
+    { start: t.bigEnd, end: t.regEnd, color: "#3b82f6" },
+    { start: t.regEnd, end: t.grapeEnd, color: "#f59e0b" },
+    { start: t.grapeEnd, end: t.cherryEnd, color: "#fb7185" },
+    { start: t.cherryEnd, end: t.replayEnd, color: "#22c55e" },
+    { start: t.replayEnd, end: MAX_RNG, color: "#222836" }
+  ];
+
+  sectors.forEach((s) => {
+    if (s.end <= s.start) return;
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, toAngle(s.start), toAngle(s.end));
+    ctx.arc(cx, cy, innerR, toAngle(s.end), toAngle(s.start), true);
+    ctx.closePath();
+    ctx.fillStyle = s.color;
+    ctx.fill();
+  });
+
+  // 視認性用の外周ボーナス目盛り（実際の閾値位置に描画）
+  const drawTick = (rng, color, len) => {
+    const a = toAngle(rng);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * outerR, cy + Math.sin(a) * outerR);
+    ctx.lineTo(cx + Math.cos(a) * (outerR + len), cy + Math.sin(a) * (outerR + len));
+    ctx.stroke();
+  };
+  drawTick(0, "#ff4757", 10);
+  drawTick(t.bigEnd, "#3b82f6", 10);
+
+  // RNG同期の針（0..65535 -> PI..2PI）
+  const needleAngle = toAngle(state.lastRng);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(needleAngle) * (outerR + 6), cy + Math.sin(needleAngle) * (outerR + 6));
+  ctx.stroke();
+
+  // 中央絵文字バッジ
+  ctx.fillStyle = "#e8ebf2";
+  ctx.font = "26px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(state.lastOutcome.emoji, cx, cy - innerR * 0.45);
+}
+
+function renderAll(flashSleep = false) {
+  const s = SETTINGS[state.setting];
+  const g = state.games;
+  const totalBonus = state.big + state.reg;
+  const combinedDenom = 1 / (1 / s.big + 1 / s.reg);
+
+  document.getElementById("kpiGames").textContent = `${g} G`;
+  document.getElementById("kpiHamari").textContent = `現在ハマり: ${state.hamari} G`;
+
+  const diffEl = document.getElementById("kpiDiff");
+  diffEl.textContent = `${state.diff >= 0 ? "+" : ""}${state.diff} 枚`;
+  diffEl.style.color = state.diff >= 0 ? "#4ade80" : "#fb7185";
+
+  const rate = state.inCoins > 0 ? ((state.outCoins / state.inCoins) * 100).toFixed(1) : "0.0";
+  document.getElementById("kpiRate").textContent = `機械割: ${rate}%`;
+
+  document.getElementById("kpiBR").textContent = `${state.big} / ${state.reg}`;
+  document.getElementById("kpiProb").textContent =
+    totalBonus > 0 ? `合算 1/${(g / totalBonus).toFixed(1)}` : "合算 1/----";
+
+  let zScore = 50.0;
+  if (g >= 10) {
+    const p = 1 / combinedDenom;
+    const mean = g * p;
+    const sd = Math.sqrt(g * p * (1 - p));
+    zScore = 50 + (sd > 0 ? (totalBonus - mean) / sd : 0) * 10;
+  }
+  document.getElementById("kpiZ").textContent = zScore.toFixed(1);
+  document.getElementById("kpiMaxHamari").textContent = `最大ハマり: ${state.maxHamari} G`;
+
+  document.getElementById("rngCode").textContent = `RNG: #${String(state.lastRng).padStart(5, "0")}`;
+  const pill = document.getElementById("rngOutcome");
+  pill.textContent = `${state.lastOutcome.emoji} ${state.lastOutcome.label}`;
+  pill.className = "outcome-pill" +
+    (state.lastOutcome.code === "BIG" ? " hit-big" : state.lastOutcome.code === "REG" ? " hit-reg" : "");
+
+  const card = document.getElementById("rouletteCard");
+  if (flashSleep && state.lastOutcome.isBonus) {
+    card.classList.add("sleep-flash");
+    setTimeout(() => card.classList.remove("sleep-flash"), 140);
+  }
+
+  const probRows = [
+    { name: "BIG", tag: "pub", theo: `1/${s.big}`, cnt: state.big },
+    { name: "REG", tag: "pub", theo: `1/${s.reg}`, cnt: state.reg },
+    { name: "合算", tag: "pub", theo: `1/${combinedDenom.toFixed(1)}`, cnt: totalBonus },
+    { name: "ぶどう", tag: "est", theo: `1/${s.grape}`, cnt: state.grape },
+    { name: "チェリー", tag: "est", theo: `1/${CHERRY_DENOM.toFixed(1)}`, cnt: state.cherry },
+    { name: "リプレイ", tag: "est", theo: `1/${REPLAY_DENOM.toFixed(1)}`, cnt: state.replay }
+  ];
+  document.getElementById("probBody").innerHTML = probRows.map((r) => {
+    const real = r.cnt > 0 ? `1/${(g / r.cnt).toFixed(1)}` : "1/----";
+    const badge = r.tag === "pub"
+      ? `<span class="tag-pub">公表</span>`
+      : `<span class="tag-est">仮</span>`;
+    return `<tr><td>${r.name}${badge}</td><td>${r.theo}</td><td>${real}</td><td>${r.cnt}</td></tr>`;
+  }).join("");
+
+  document.getElementById("histCount").textContent = `${state.bonusHistory.length}件`;
+  document.getElementById("historyBody").innerHTML = state.bonusHistory.map((h) => {
+    const cls = h.type === "BIG" ? "tag-big" : "tag-reg";
+    return `<tr><td>${h.total}G</td><td>${h.gap}G</td><td class="${cls}">${h.emoji} ${h.type}</td><td>#${String(h.rng).padStart(5, "0")}</td></tr>`;
+  }).join("");
+
+  if (autoScroll) {
+    document.getElementById("historyScroll").scrollTop = 0;
+  }
+
+  drawGraph();
+  drawHalfRoulette();
+}
+
+document.getElementById("settingSelect").addEventListener("change", resetSim);
+document.getElementById("resetBtn").addEventListener("click", resetSim);
+document.getElementById("speedSlider").addEventListener("input", () => {
+  document.getElementById("speedLabel").textContent = getSpeedConfig().label;
+});
+document.getElementById("sleepSlider").addEventListener("input", (e) => {
+  document.getElementById("sleepLabel").textContent = `${e.target.value}ms`;
+});
+document.getElementById("autoScrollBtn").addEventListener("click", (e) => {
+  autoScroll = !autoScroll;
+  e.target.textContent = `自動スクロール: ${autoScroll ? "ON" : "OFF"}`;
+  e.target.classList.toggle("active", autoScroll);
+  if (autoScroll) document.getElementById("historyScroll").scrollTop = 0;
+});
+document.getElementById("stepBtn").addEventListener("click", () => {
+  if (running) stopLoop();
+  const res = spinOne();
+  renderAll(res.hitBonus);
+});
+document.getElementById("startBtn").addEventListener("click", () => {
+  if (running) {
+    stopLoop();
+    return;
+  }
+  if (state.games >= TARGET_GAMES) resetSim();
+  running = true;
+  document.getElementById("startBtn").textContent = "一時停止";
+  scheduleNext();
+});
+
+document.getElementById("speedLabel").textContent = getSpeedConfig().label;
+resetSim();
+</script>
+</body>
+</html>
